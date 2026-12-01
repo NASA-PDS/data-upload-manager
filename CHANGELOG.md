@@ -1,12 +1,17 @@
 # Changelog
 
-## [«unknown»](https://github.com/NASA-PDS/data-upload-manager/tree/«unknown») (2026-11-05)
+## [«unknown»](https://github.com/NASA-PDS/data-upload-manager/tree/«unknown») (2026-12-01)
 
 [Full Changelog](https://github.com/NASA-PDS/data-upload-manager/compare/v2.6.1...«unknown»)
 
 **Requirements:**
 
+- As a PDS Operator, I want to smoke test weblog ingress after a DUM deployment [\#412](https://github.com/NASA-PDS/data-upload-manager/issues/412)
 - As a PDS engineer, I want a REGIONAL DUM API Gateway to require a WAF web ACL, so that no API is deployed publicly without restricted access [\#399](https://github.com/NASA-PDS/data-upload-manager/issues/399)
+
+**Defects:**
+
+- DUM bucket map YAML lacks effective configuration management, causing weblog uploads to fail with HTTP 500 [\#410](https://github.com/NASA-PDS/data-upload-manager/issues/410) [[s.critical](https://github.com/NASA-PDS/data-upload-manager/labels/s.critical)]
 
 **Other closed issues:**
 
@@ -50,7 +55,7 @@
 
 **Improvements:**
 
-- As a node, I want clarity regarding local and destination paths when uploading weblogs [\#380](https://github.com/NASA-PDS/data-upload-manager/issues/380)
+- As a node, I want clarity regarding local and destination paths when uploading weblogs [\#380](https://github.com/NASA-PDS/data-upload-manager/issues/380) [[s.low](https://github.com/NASA-PDS/data-upload-manager/labels/s.low)]
 
 ## [v2.5.7](https://github.com/NASA-PDS/data-upload-manager/tree/v2.5.7) (2026-07-28)
 
