@@ -131,7 +131,9 @@ Before running the script, make sure of the following:
   (``[API_GATEWAY]``, ``[COGNITO]`` and ``[OTHER]``, including ``region`` in both ``[API_GATEWAY]`` and
   ``[COGNITO]``, and ``log_level`` and ``log_group_name`` in ``[OTHER]``). A missing key stops the client with a
   ``KeyError`` before it contacts the service.
-* The Cognito user in the INI config belongs to the Engineering node group.
+* The Cognito user in the INI config belongs to the Engineering node group. The credentials may instead be supplied
+  through the ``auth_file`` setting of the ``[COGNITO]`` section, as described in the
+  :doc:`installation </installation/index>` guide, in which case ``username`` and ``password`` may be omitted.
 
 The weblogs bucket, AWS region and AWS CLI profile are required arguments::
 
