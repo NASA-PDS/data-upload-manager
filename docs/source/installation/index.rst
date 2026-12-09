@@ -95,6 +95,28 @@ files to PDS. The remaining fields should be left as-is.
 To obtain the correct values for `<API_Gateway_ID>`, `<API_Gateway_Stage_Name>`
 `<Cognito_Client_ID>`, and `<Cloudwatch_Log_Group_Name>` or to verify values for `<Cognito_Username>` and `<Cognito_Password>` contact a PDS Operator.
 
+Storing Credentials in a Separate File
+""""""""""""""""""""""""""""""""""""""
+To keep the Cognito password out of the INI config, the optional ``auth_file`` setting of the
+``[COGNITO]`` section may point to a separate credentials file::
+
+    [COGNITO]
+    client_id    = <Cognito_Client_ID>
+    auth_file    = ~/.dum/auth
+    region       = us-west-2
+
+The credentials file contains one ``user`` and one ``password`` entry::
+
+    user = <Cognito_Username>
+    password = <Cognito_Password>
+
+A leading ``~`` and environment variables such as ``$HOME`` in the ``auth_file`` path are expanded.
+Both ``pds-ingress-client`` and ``pds-status-client`` read the file. The ``user`` and ``password``
+values in the file take precedence over ``username`` and ``password`` values set in the INI config, and
+the client logs a warning if both are present. The client stops with an error if the file cannot be read
+or does not define both ``user`` and ``password``. Restrict access to the file to its owner, for example
+with ``chmod 600``.
+
 Running the Client script
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 

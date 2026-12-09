@@ -8,6 +8,7 @@ Ingress client and service.
 
 """
 import configparser
+import logging
 import os
 from fnmatch import fnmatchcase
 from importlib.resources import files
@@ -19,6 +20,12 @@ import yamale
 import yaml
 
 CONFIG = None
+
+logger = logging.getLogger(__name__)
+
+
+class AuthFileError(ValueError):
+    """Raised when the auth_file referenced by the COGNITO config is unreadable or incomplete."""
 
 
 def strtobool(val: str) -> bool:
@@ -133,9 +140,70 @@ class ConfigUtil:
         with open(config_path, "r", encoding="utf-8") as infile:
             parser.read_file(infile, source=os.path.basename(config_path))
 
+        ConfigUtil.resolve_auth_file(parser)
+
         CONFIG = parser
 
         return CONFIG
+
+    @staticmethod
+    def resolve_auth_file(parser):
+        """
+        Populates the Cognito username and password of the parsed config from the
+        file referenced by the optional "auth_file" setting of the COGNITO section.
+
+        The auth file uses a "key = value" format containing "user" and "password"
+        entries. Credentials read from the auth file take precedence over any
+        "username" and "password" values set directly in the INI config.
+
+        Parameters
+        ----------
+        parser : ConfigParser
+            The parsed config to update in place.
+
+        Raises
+        ------
+        AuthFileError
+            If the auth file cannot be read, or does not define both "user"
+            and "password".
+
+        """
+        if not parser.has_section("COGNITO") or not parser.has_option("COGNITO", "auth_file"):
+            return
+
+        auth_file = parser.get("COGNITO", "auth_file")
+
+        if not auth_file:
+            return
+
+        auth_path = os.path.abspath(os.path.expanduser(os.path.expandvars(auth_file)))
+
+        try:
+            with open(auth_path, "r", encoding="utf-8") as infile:
+                auth_contents = infile.read()
+        except OSError as err:
+            raise AuthFileError(f"Unable to read auth_file {auth_path}, reason: {err}") from err
+
+        auth_parser = SanitizingConfigParser()
+
+        try:
+            auth_parser.read_string("[AUTH]\n" + auth_contents, source=auth_path)
+        except configparser.Error as err:
+            raise AuthFileError(f"Unable to parse auth_file {auth_path}, reason: {err}") from err
+
+        for key in ("user", "password"):
+            if not auth_parser.get("AUTH", key, fallback=None):
+                raise AuthFileError(f"auth_file {auth_path} does not define a value for '{key}'")
+
+        if parser.get("COGNITO", "username", fallback=None) or parser.get("COGNITO", "password", fallback=None):
+            logger.warning(
+                "Both auth_file and inline username/password are set in the COGNITO config, "
+                "using credentials from auth_file %s",
+                auth_path,
+            )
+
+        parser.set("COGNITO", "username", auth_parser.get("AUTH", "user"))
+        parser.set("COGNITO", "password", auth_parser.get("AUTH", "password"))
 
     @staticmethod
     def is_localstack_context():
