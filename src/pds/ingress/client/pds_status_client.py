@@ -110,7 +110,7 @@ def main(args):
 
     cognito_config = config["COGNITO"]
 
-    if not cognito_config["username"] and cognito_config["password"]:
+    if not cognito_config["username"] or not cognito_config["password"]:
         raise ValueError("Username and Password must be specified in the COGNITO portion of the INI config")
 
     authentication_result = AuthUtil.perform_cognito_authentication(cognito_config)
